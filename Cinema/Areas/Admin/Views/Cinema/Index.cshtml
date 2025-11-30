@@ -1,0 +1,61 @@
+﻿@model IEnumerable<CinemaAdmin.DTOs.CinemaDto>
+
+<div class="d-flex justify-content-between mb-3">
+    <h3 class="mb-0">Cinemas</h3>
+    <a href="/Admin/Cinema/Create" class="btn btn-primary">Add New Cinema</a>
+</div>
+
+<div class="table-responsive scrollbar">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Image</th>
+                <th scope="col">Name</th>
+                <th class="text-end" scope="col">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <img src="@item.Image" style="width: 60px; height: 60px; border-radius: 6px; object-fit: cover;" />
+                    </td>
+
+                    <td>@item.Name</td>
+
+                    <td class="text-end">
+                        <div>
+
+                            <!-- EDIT -->
+                            <a href="/Admin/Cinema/Edit/@item.CinemaId"
+                               class="btn btn-link p-0"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Edit">
+                                <span class="text-500 fas fa-edit"></span>
+                            </a>
+
+                            <!-- DELETE -->
+                            <form method="post"
+                                  action="/Admin/Cinema/Delete/@item.CinemaId"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Are you sure you want to delete this cinema?');">
+
+                                <button class="btn btn-link p-0 ms-2"
+                                        type="submit"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Delete">
+                                    <span class="text-500 fas fa-trash-alt"></span>
+                                </button>
+
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

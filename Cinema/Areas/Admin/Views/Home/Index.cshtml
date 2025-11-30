@@ -1,0 +1,23 @@
+﻿@model IEnumerable<CinemaAdmin.Models.Cinema>
+
+<h2>Cinemas</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Location</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cinema in Model)
+        {
+            <tr>
+                <td>@cinema.CinemaId</td>
+                <td>@cinema.Name</td>
+                <td>@cinema.Location</td>
+            </tr>
+        }
+    </tbody>
+</table>

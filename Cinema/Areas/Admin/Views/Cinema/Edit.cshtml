@@ -1,0 +1,49 @@
+﻿@model CinemaAdmin.DTOs.CinemaUpdateDto
+
+@{
+    ViewData["Title"] = "Edit Cinema";
+}
+
+<div class="card shadow p-4">
+
+    <h2 class="mb-4">Edit Cinema</h2>
+
+    <form asp-action="Edit" enctype="multipart/form-data" method="post">
+        <input type="hidden" asp-for="CinemaId" />
+
+        <!-- Cinema Name -->
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <!-- Current Image -->
+        <div class="mb-3">
+            <label class="form-label">Current Image</label><br />
+            @if (!string.IsNullOrEmpty(Model.ExistingImage))
+            {
+                <img src="@Model.ExistingImage" style="width:150px; height:auto; border-radius:6px;" />
+            }
+            else
+            {
+                <p class="text-muted">No image uploaded</p>
+            }
+        </div>
+
+        <!-- Upload New Image -->
+        <div class="mb-3">
+            <label asp-for="ImageFile" class="form-label">Upload New Image</label>
+            <input asp-for="ImageFile" class="form-control" type="file" />
+            <span asp-validation-for="ImageFile" class="text-danger"></span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,30 @@
+﻿@model CinemaAdmin.DTOs.CinemaCreateDto
+
+<div class="card p-4">
+    <h4 class="mb-4">Create New Cinema</h4>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+        <div class="mb-3">
+            <label class="form-label">Cinema Name</label>
+            <input asp-for="Name" class="form-control" placeholder="Enter cinema name" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Cinema Image</label>
+            <input asp-for="ImageFile" type="file" class="form-control" />
+            <span asp-validation-for="ImageFile" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <a href="/Admin/Cinema" class="btn btn-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

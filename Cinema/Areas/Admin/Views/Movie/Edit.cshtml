@@ -1,0 +1,126 @@
+﻿@model CinemaAdmin.DTOs.MovieUpdateDto
+
+<h4>Edit Movie</h4>
+<hr />
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="MovieId" />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <label class="form-label">Name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Price</label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Status</label>
+                <input asp-for="Status" class="form-control" />
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Release Date / DateTime</label>
+                <input asp-for="DateTime" class="form-control" type="datetime-local" />
+                <span asp-validation-for="DateTime" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Current Main Image</label><br />
+                @if (!string.IsNullOrEmpty(Model.ExistingMainImage))
+                {
+                    <img src="@Model.ExistingMainImage" style="width:200px;height:auto;border-radius:6px;" />
+                }
+                else
+                {
+                    <p class="text-muted">No main image</p>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Replace Main Image</label>
+                <input asp-for="MainImageFile" type="file" class="form-control" />
+                <span asp-validation-for="MainImageFile" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Add Sub Images (multiple)</label>
+                <input asp-for="SubImageFiles" type="file" class="form-control" multiple />
+                <span asp-validation-for="SubImageFiles" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Existing Sub Images</label>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (ViewBag.SubImages != null)
+                    {
+                        foreach (var p in (IEnumerable<string>)ViewBag.SubImages)
+                        {
+                            <div class="position-relative">
+                                <img src="@p" style="width:120px;height:80px;object-fit:cover;border-radius:6px;" />
+                                <!-- optional: add delete button per sub-image via ajax -->
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select asp-for="CategoryId" class="form-control">
+                    @foreach (var c in (IEnumerable<dynamic>)ViewBag.Categories)
+                    {
+                        <option value="@c.CategoryId" selected="@(c.CategoryId == Model.CategoryId ? "selected" : null)">@c.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Cinema</label>
+                <select asp-for="CinemaId" class="form-control">
+                    @foreach (var c in (IEnumerable<dynamic>)ViewBag.Cinemas)
+                    {
+                        <option value="@c.CinemaId" selected="@(c.CinemaId == Model.CinemaId ? "selected" : null)">@c.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CinemaId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Actors</label>
+                <select asp-for="ActorIds" class="form-control" multiple>
+                    @foreach (var a in (IEnumerable<dynamic>)ViewBag.Actors)
+                    {
+                        var selected = Model.ActorIds != null && Model.ActorIds.Contains((int)a.ActorId) ? "selected" : null;
+                        <option value="@a.ActorId" selected="@selected">@a.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <a asp-action="Index" class="btn btn-secondary me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
