@@ -15,10 +15,18 @@
         {
             if (file == null || file.Length == 0) return string.Empty;
 
+            // FIX: Whitelist allowed extensions
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(ext))
+            {
+                throw new InvalidOperationException($"File type {ext} is not allowed.");
+            }
+
             var uploads = Path.Combine(_env.WebRootPath, "uploads", folder);
             if (!Directory.Exists(uploads)) Directory.CreateDirectory(uploads);
 
-            var ext = Path.GetExtension(file.FileName);
             var fileName = $"{Guid.NewGuid():N}{ext}";
             var fullPath = Path.Combine(uploads, fileName);
 

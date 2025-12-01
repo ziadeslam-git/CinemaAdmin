@@ -35,6 +35,16 @@ namespace CinemaAdmin.Repositories.Implementations
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<Movie>> GetLatestAsync(int count)
+        {
+            return await _ctx.Movies
+                .OrderByDescending(m => m.MovieId)
+                .Take(count)
+                .Include(m => m.MovieImages)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
        
 
         public void RemoveMovieImages(IEnumerable<MovieImage> images)

@@ -2825,7 +2825,7 @@
     <script src="~/vendors/lodash/lodash.min.js"></script>
     <script src="~/vendors/list.js/list.min.js"></script>
     <script src="~/assets/js/theme.js"></script>
-
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 
 </html>

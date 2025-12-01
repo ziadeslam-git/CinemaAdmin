@@ -40,5 +40,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(mi => mi.Movie)
             .WithMany(m => m.MovieImages)
             .HasForeignKey(mi => mi.MovieId);
+
+        // FIX: Prevent Cascade Delete for Categories
+        modelBuilder.Entity<Movie>()
+            .HasOne(m => m.Category)
+            .WithMany(c => c.Movies)
+            .HasForeignKey(m => m.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // FIX: Prevent Cascade Delete for Cinemas
+        modelBuilder.Entity<Movie>()
+            .HasOne(m => m.Cinema)
+            .WithMany(c => c.Movies)
+            .HasForeignKey(m => m.CinemaId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

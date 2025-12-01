@@ -1,6 +1,10 @@
-﻿namespace CinemaAdmin.Repositories.Implementations
+﻿using CinemaAdmin.Models;
+using CinemaAdmin.Repositories.Interfaces;
+
+namespace CinemaAdmin.Repositories.Implementations
 {
-    public class CinemaRepository
+    public class CinemaRepository : GenericRepository<Cinema>, ICinemaRepository
     {
+        public CinemaRepository(ApplicationDbContext ctx) : base(ctx) { }
     }
 }

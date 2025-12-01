@@ -1,4 +1,4 @@
-﻿@model CinemaAdmin.DTOs.MovieCreateDto
+﻿@model CinemaAdmin.ViewModels.MovieCreateVM
 
 <h4>Create Movie</h4>
 <hr />
@@ -52,35 +52,23 @@
         <div class="col-md-4">
             <div class="mb-3">
                 <label class="form-label">Category</label>
-                <select asp-for="CategoryId" class="form-control">
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
                     <option value="">-- Select Category --</option>
-                    @foreach (var c in (IEnumerable<dynamic>)ViewBag.Categories)
-                    {
-                        <option value="@c.CategoryId">@c.Name</option>
-                    }
                 </select>
                 <span asp-validation-for="CategoryId" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Cinema</label>
-                <select asp-for="CinemaId" class="form-control">
+                <select asp-for="CinemaId" asp-items="Model.Cinemas" class="form-control">
                     <option value="">-- Select Cinema --</option>
-                    @foreach (var c in (IEnumerable<dynamic>)ViewBag.Cinemas)
-                    {
-                        <option value="@c.CinemaId">@c.Name</option>
-                    }
                 </select>
                 <span asp-validation-for="CinemaId" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Actors</label>
-                <select asp-for="ActorIds" class="form-control" multiple>
-                    @foreach (var a in (IEnumerable<dynamic>)ViewBag.Actors)
-                    {
-                        <option value="@a.ActorId">@a.Name</option>
-                    }
+                <select asp-for="ActorIds" asp-items="Model.Actors" class="form-control" multiple>
                 </select>
             </div>
 
@@ -93,5 +81,5 @@
 </form>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

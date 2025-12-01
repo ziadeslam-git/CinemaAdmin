@@ -1,10 +1,12 @@
 ﻿using CinemaAdmin.DTOs;
+using CinemaAdmin.ViewModels;
 using CinemaAdmin.Models;
 using CinemaAdmin.Repositories.Interfaces;
 using CinemaAdmin.Services;
 using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaAdmin.Areas.Admin.Controllers
@@ -56,7 +58,9 @@ namespace CinemaAdmin.Areas.Admin.Controllers
                 DateTime = m.DateTime,
                 MainImage = m.MainImage,
                 CategoryId = m.CategoryId,
+                CategoryName = m.Category?.Name, // Populate Name
                 CinemaId = m.CinemaId,
+                CinemaName = m.Cinema?.Name,     // Populate Name
                 SubImages = m.MovieImages.Select(mi => mi.ImagePath),
                 ActorIds = m.MovieActors.Select(ma => ma.ActorId)
             });
@@ -67,19 +71,20 @@ namespace CinemaAdmin.Areas.Admin.Controllers
         // CREATE GET
         public async Task<IActionResult> Create()
         {
-            await PopulateSelects();
-            return View();
+            var vm = new MovieCreateVM();
+            await PopulateSelects(vm);
+            return View(vm);
         }
 
         // CREATE POST
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(MovieCreateDto dto)
+        public async Task<IActionResult> Create(MovieCreateVM vm)
         {
             if (!ModelState.IsValid)
             {
-                await PopulateSelects();
-                return View(dto);
+                await PopulateSelects(vm);
+                return View(vm);
             }
 
             // Transaction to keep consistency
@@ -87,27 +92,27 @@ namespace CinemaAdmin.Areas.Admin.Controllers
 
             var movie = new Movie
             {
-                Name = dto.Name,
-                Description = dto.Description,
-                Price = dto.Price,
-                Status = dto.Status,
-                DateTime = dto.DateTime,
-                CategoryId = dto.CategoryId,
-                CinemaId = dto.CinemaId
+                Name = vm.Name,
+                Description = vm.Description,
+                Price = vm.Price,
+                Status = vm.Status,
+                DateTime = vm.DateTime,
+                CategoryId = vm.CategoryId,
+                CinemaId = vm.CinemaId
             };
 
-            if (dto.MainImageFile != null)
+            if (vm.MainImageFile != null)
             {
-                movie.MainImage = await _fileService.SaveFileAsync(dto.MainImageFile, "movies");
+                movie.MainImage = await _fileService.SaveFileAsync(vm.MainImageFile, "movies");
             }
 
             await _movieRepo.AddAsync(movie);
             await _movieRepo.SaveChangesAsync();
 
             // Sub images
-            if (dto.SubImageFiles != null && dto.SubImageFiles.Count > 0)
+            if (vm.SubImageFiles != null && vm.SubImageFiles.Count > 0)
             {
-                foreach (var f in dto.SubImageFiles.Where(x => x != null))
+                foreach (var f in vm.SubImageFiles.Where(x => x != null))
                 {
                     var p = await _fileService.SaveFileAsync(f, "movies");
                     await _movieImageRepo.AddAsync(new MovieImage { MovieId = movie.MovieId, ImagePath = p });
@@ -116,9 +121,9 @@ namespace CinemaAdmin.Areas.Admin.Controllers
             }
 
             // Actors relation
-            if (dto.ActorIds != null && dto.ActorIds.Count > 0)
+            if (vm.ActorIds != null && vm.ActorIds.Count > 0)
             {
-                foreach (var aid in dto.ActorIds)
+                foreach (var aid in vm.ActorIds)
                 {
                     await _movieActorRepo.AddAsync(new MovieActor { MovieId = movie.MovieId, ActorId = aid });
                 }
@@ -136,7 +141,7 @@ namespace CinemaAdmin.Areas.Admin.Controllers
             var movie = await _movieRepo.GetWithDetailsAsync(id);
             if (movie == null) return NotFound();
 
-            var dto = new MovieUpdateDto
+            var vm = new MovieUpdateVM
             {
                 MovieId = movie.MovieId,
                 Name = movie.Name,
@@ -150,48 +155,48 @@ namespace CinemaAdmin.Areas.Admin.Controllers
                 ActorIds = movie.MovieActors.Select(ma => ma.ActorId).ToList()
             };
 
-            await PopulateSelects();
+            await PopulateSelects(vm);
             ViewBag.SubImages = movie.MovieImages.Select(mi => mi.ImagePath).ToList();
-            return View(dto);
+            return View(vm);
         }
 
         // EDIT POST
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(MovieUpdateDto dto)
+        public async Task<IActionResult> Edit(MovieUpdateVM vm)
         {
             if (!ModelState.IsValid)
             {
-                await PopulateSelects();
-                return View(dto);
+                await PopulateSelects(vm);
+                return View(vm);
             }
 
             using var tx = await _ctx.Database.BeginTransactionAsync();
 
-            var movie = await _movieRepo.GetWithDetailsAsync(dto.MovieId);
+            var movie = await _movieRepo.GetWithDetailsAsync(vm.MovieId);
             if (movie == null) return NotFound();
 
-            movie.Name = dto.Name;
-            movie.Description = dto.Description;
-            movie.Price = dto.Price;
-            movie.Status = dto.Status;
-            movie.DateTime = dto.DateTime;
-            movie.CategoryId = dto.CategoryId;
-            movie.CinemaId = dto.CinemaId;
+            movie.Name = vm.Name;
+            movie.Description = vm.Description;
+            movie.Price = vm.Price;
+            movie.Status = vm.Status;
+            movie.DateTime = vm.DateTime;
+            movie.CategoryId = vm.CategoryId;
+            movie.CinemaId = vm.CinemaId;
 
-            if (dto.MainImageFile != null)
+            if (vm.MainImageFile != null)
             {
                 await _fileService.DeleteFileAsync(movie.MainImage ?? string.Empty);
-                movie.MainImage = await _fileService.SaveFileAsync(dto.MainImageFile, "movies");
+                movie.MainImage = await _fileService.SaveFileAsync(vm.MainImageFile, "movies");
             }
 
             _movieRepo.Update(movie);
             await _movieRepo.SaveChangesAsync();
 
             // Add new sub-images if any
-            if (dto.SubImageFiles != null && dto.SubImageFiles.Count > 0)
+            if (vm.SubImageFiles != null && vm.SubImageFiles.Count > 0)
             {
-                foreach (var f in dto.SubImageFiles)
+                foreach (var f in vm.SubImageFiles)
                 {
                     var p = await _fileService.SaveFileAsync(f, "movies");
                     await _movieImageRepo.AddAsync(new MovieImage { MovieId = movie.MovieId, ImagePath = p });
@@ -204,9 +209,9 @@ namespace CinemaAdmin.Areas.Admin.Controllers
             _ctx.MovieActors.RemoveRange(existing);
             await _ctx.SaveChangesAsync();
 
-            if (dto.ActorIds != null && dto.ActorIds.Count > 0)
+            if (vm.ActorIds != null && vm.ActorIds.Count > 0)
             {
-                foreach (var aid in dto.ActorIds)
+                foreach (var aid in vm.ActorIds)
                 {
                     await _movieActorRepo.AddAsync(new MovieActor { MovieId = movie.MovieId, ActorId = aid });
                 }
@@ -241,11 +246,11 @@ namespace CinemaAdmin.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task PopulateSelects()
+        private async Task PopulateSelects(dynamic vm)
         {
-            ViewBag.Categories = (await _categoryRepo.GetAllAsync()).Select(c => new { c.CategoryId, c.Name }).ToList();
-            ViewBag.Cinemas = (await _cinemaRepo.GetAllAsync()).Select(c => new { c.CinemaId, c.Name }).ToList();
-            ViewBag.Actors = (await _actorRepo.GetAllAsync()).Select(a => new { a.ActorId, a.Name }).ToList();
+            vm.Categories = new SelectList(await _categoryRepo.GetAllAsync(), "CategoryId", "Name");
+            vm.Cinemas = new SelectList(await _cinemaRepo.GetAllAsync(), "CinemaId", "Name");
+            vm.Actors = new MultiSelectList(await _actorRepo.GetAllAsync(), "ActorId", "Name");
         }
     }
 }

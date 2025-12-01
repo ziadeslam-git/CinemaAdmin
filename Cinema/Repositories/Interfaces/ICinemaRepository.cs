@@ -1,6 +1,8 @@
-﻿namespace CinemaAdmin.Repositories.Interfaces
+﻿using CinemaAdmin.Models;
+
+namespace CinemaAdmin.Repositories.Interfaces
 {
-    public interface ICinemaRepository
+    public interface ICinemaRepository : IGenericRepository<Cinema>
     {
     }
 }

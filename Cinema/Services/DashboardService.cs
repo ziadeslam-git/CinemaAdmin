@@ -1,6 +1,7 @@
 ﻿using CinemaAdmin.Models;
 using CinemaAdmin.ViewModels.CinemaAdmin.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using CinemaAdmin.Repositories.Interfaces;
 
 namespace CinemaAdmin.Services
 {
@@ -8,23 +9,40 @@ namespace CinemaAdmin.Services
 
     public class DashboardService
     {
-        private readonly ApplicationDbContext _ctx;
-        public DashboardService(ApplicationDbContext ctx) => _ctx = ctx;
+        private readonly IMovieRepository _movieRepo;
+        private readonly ICategoryRepository _categoryRepo;
+        private readonly ICinemaRepository _cinemaRepo;
+        private readonly IActorRepository _actorRepo;
+
+        public DashboardService(
+            IMovieRepository movieRepo,
+            ICategoryRepository categoryRepo,
+            ICinemaRepository cinemaRepo,
+            IActorRepository actorRepo)
+        {
+            _movieRepo = movieRepo;
+            _categoryRepo = categoryRepo;
+            _cinemaRepo = cinemaRepo;
+            _actorRepo = actorRepo;
+        }
 
         public async Task<DashboardVM> GetDashboardAsync()
         {
-            var moviesCount = await _ctx.Movies.CountAsync();
-            var categoriesCount = await _ctx.Categories.CountAsync();
-            var cinemasCount = await _ctx.Cinemas.CountAsync();
-            var actorsCount = await _ctx.Actors.CountAsync();
+            var moviesTask = _movieRepo.CountAsync();
+            var categoriesTask = _categoryRepo.CountAsync();
+            var cinemasTask = _cinemaRepo.CountAsync();
+            var actorsTask = _actorRepo.CountAsync();
+            var latestMoviesTask = _movieRepo.GetLatestAsync(5);
 
-            var latestMovies = await _ctx.Movies
-                .OrderByDescending(m => m.MovieId)
-                .Take(5)
-                .Include(m => m.MovieImages)
-                .ToListAsync();
+            await Task.WhenAll(moviesTask, categoriesTask, cinemasTask, actorsTask, latestMoviesTask);
 
-            return new DashboardVM(moviesCount, categoriesCount, cinemasCount, actorsCount, latestMovies);
+            return new DashboardVM(
+                await moviesTask,
+                await categoriesTask,
+                await cinemasTask,
+                await actorsTask,
+                await latestMoviesTask
+            );
         }
     }
 

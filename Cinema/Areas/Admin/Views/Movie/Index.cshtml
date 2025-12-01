@@ -32,8 +32,8 @@
                         }
                     </td>
                     <td>@m.Name</td>
-                    <td>@(ViewBag.Categories != null ? ((IEnumerable<dynamic>)ViewBag.Categories).FirstOrDefault(c => c.CategoryId == m.CategoryId)?.Name : "-")</td>
-                    <td>@(ViewBag.Cinemas != null ? ((IEnumerable<dynamic>)ViewBag.Cinemas).FirstOrDefault(c => c.CinemaId == m.CinemaId)?.Name : "-")</td>
+                    <td>@(m.CategoryName ?? "-")</td>
+                    <td>@(m.CinemaName ?? "-")</td>
                     <td>@m.Price.ToString("0.00")</td>
                     <td class="text-end">
                         <a class="btn btn-link p-0" href="@Url.Action("Edit", new { id = m.MovieId })" title="Edit"><span class="fas fa-edit"></span></a>
@@ -49,4 +49,4 @@
     </table>
 </div>
 
-@* ensure ViewBag populated in controller (PopulateSelects called when needed) *@
+

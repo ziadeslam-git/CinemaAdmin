@@ -13,7 +13,9 @@ namespace CinemaAdmin.DTOs
         public DateTime DateTime { get; set; }
         public string? MainImage { get; set; }
         public int CategoryId { get; set; }
+        public string? CategoryName { get; set; } // Added for View performance
         public int CinemaId { get; set; }
+        public string? CinemaName { get; set; } // Added for View performance
         public IEnumerable<string>? SubImages { get; set; }
         public IEnumerable<int>? ActorIds { get; set; }
     }

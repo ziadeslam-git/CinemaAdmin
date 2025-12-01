@@ -33,6 +33,9 @@ builder.Services.AddValidatorsFromAssemblyContaining<CategoryCreateDtoValidator>
 // Repositories
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICinemaRepository, CinemaRepository>();
+builder.Services.AddScoped<IActorRepository, ActorRepository>();
 
 // Services
 builder.Services.AddScoped<IFileService, FileService>();
